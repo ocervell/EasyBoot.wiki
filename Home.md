@@ -20,7 +20,7 @@ EasyBoot is a small utility based on various tutorials and open-source software 
 No more than that.  
 Remember, this is the easy way: it won’t give you any understanding of what you are doing (except maybe if you read the scripts you’re executing), but you will have a working system after that, and a newly-flashed Android on your phone. If you want to know what’s really going on, go to part II.  
 
-## Requirements
+### Requirements
 * Ubuntu 14.0.4
 * Git - `sudo apt-get install git` on Ubuntu
 
@@ -48,89 +48,70 @@ Build, flash kernels to your Android device, flash a custom recovery to avoid ha
 ## Part II: The (not-so) hard way
 What we are going to do  
 * **Set up the environment**, which means downloading the necessary tools that will allow us to build our kernel.
-* **Download an Android kernel, preferably up-to-date (and suited to our device).
+* **Download an Android kernel**, preferably up-to-date (and suited to our device).
 * **Build the kernel** for a different target architecture (ARM): this is called cross-compiling.
 * **Make a new custom image** with our modified kernel (a ROM).
 * **Flash that image in our device**, or **launch it with an Android simulator**.
 
 ### Set up the environment
-**Installing utilities**
+#### Installing utilities
 `sudo apt-get -y install wget git bison gcc-multilib g++-multilib gperf libxml2-utils make python-networkx zlib1g-dev zip gnupg flex libpcre++-dev libsdl-dev libesd0-dev libwxgtk2.8-dev build-essential curl libncurses5-dev valgrind libreadline6-dev libc6-dev x11proto-core-dev libx11-dev libz-dev gawk texinfo automake libtool cvs`
 These utilities will be required later by the toolchain and the bootimg tools.
 
-**Installing Java SDK**  
+#### Installing Java SDK  
 `sudo apt-get install oracle-jdk-installer-8`  
 Java SDK is required for some utilities to work properly.
 
-**Installing a Toolchain**  
+#### Installing a Toolchain
 `git clone https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-eabi-4.7`  
 A toolchain is a set of tools that will (in this context) allow us to compile (or build) an Android kernel into an image, that we will flash into our device.  
 The difficulty is that Android devices are usually running ARM processors, like most of portable devices today, and your computer is usually running Intel x86 processors. These architectures are different, so we need the toolchain to ensure that our kernel will be compiled for the ARM architecture.
 
-**Installing bootimg tools**
+#### Installing bootimg tools  
 `git clone https://github.com/ocervell/android_img_repack_tools.git`  
 After we build a kernel, we have an image ready. This image must be unpacked to take only what’s interesting: the kernel. Then it needs to be repacked into a boot image that can be flashed in our device.  
 That's what these tools are for: creating and manipulating boot images.
 
-**Installing flashing tools**  
+#### Installing flashing tools 
 `sudo apt-get install android-adb android-fastboot`  
 What the hell is flashing ? It is just the process to put your custom Android on your phone. For that, we need some Google tools: adb and fastboot.  
 **adb:** Communicate via USB with your device and run a daemon server.  
 **fastboot:** Launch commands to your device in bootloader-mode (used to flash images to the device).
 
 ### Downloading an Android kernel
-**Stay up to date **  
-We want to ensure that our kernel will stay up-to-date with the upstream development, so it’s recommended to use the revision control program `git`. Plus all the sources are easily accessible using git.
-
-**Download the kernel**  
+#### Download the kernel
 For each version of Android (e.g Lollipop 5.1), there will be multiple sub-versions corresponding to different devices.  
-To make it easier, Google has different git repositories each corresponding to a family of device. Each family has it's own codename. Run `git clone https://android.googlesource.com/kernel/codename` replacing the codename by the appropriate one for your device (look at the table below to know what codename your device corresponds to).
+To make it easier, Google has different git repositories each corresponding to a family of device. Each family has it's own codename. Run `git clone https://android.googlesource.com/kernel/codename` **replacing the codename by the appropriate one for your device**.  
+Look at the table below to know what codename your device corresponds to:  
+![list](https://cloud.githubusercontent.com/assets/9629314/9505000/667c0bde-4c05-11e5-8c9d-afe4d57950d2.png)
 
+**Some examples**  
+* For Google Nexus 5, you need the kernel with codename "hammerhead". So you can run: `git clone https://android.googlesource/kernel/msm.git`.  
+* For Google Nexus S, you need the kernel with codename "crespo". Source location is kernel/samsung so you can run: `git clone https://android.googlesource/kernel/crespo`.
 
-**Complete list for Google devices**
-* Nexus 6 - shamu
-* Nexus Player - fugu
-* Nexus 9 (LTE) - volantisg
-* Nexus 9 (Wi-Fi) - volantis
-* Nexus 5 (GSM/LTE) - hammerhead
-* Nexus 7 [2013] (Wi-Fi) - razor
-* Nexus 7 [2013] (Mobile) - razorg
-* Nexus 10 - mantaray
-* Nexus 4 - occam
-* Nexus 7 (Wi-Fi) - nakasi
-* Nexus 7 (Mobile) - nakasig
-* Nexus Q - tungsten
-* Galaxy Nexus "maguro" - takju or yakju
-* Galaxy Nexus "toro" (Verizon CDMA/LTE) - mysid
-* Galaxy Nexus "toroplus" (Sprint CDMA/LTE) - mysidspr
-* Nexus S (worldwide version) - soju
-* Nexus S (850MHz version) - sojua
-* Nexus S (Korea version) - sojuk
-* Nexus S 4G - sojus
-* For Google Nexus 5, you need the hammerhead kernel: `git clone https://android.googlesource/kernel/msm.git`.  
-* 
 Once you have the source for the device you want, you will be able to choose which branch (versions of Android) you want.  
-**e.g:** 
-* For Hammerhead kernel's lollipop release (Nexus 5), `git checkout android-msm-hammerhead-3.4-lollipop-release`  
-* For
+**e.g:** For Hammerhead kernel's lollipop release (Nexus 5), `git checkout android-msm-hammerhead-3.4-lollipop-release`
 
-Everytime you want to get the updates from the upstream development, you can just pull the modifications by using 
-`git pull` in the folder where you downloaded the kernel source.
+#### Stay up to date  
+We want to ensure that our kernel will stay up-to-date with the upstream development, so it’s recommended to use the revision control program `git`. Plus all the sources are easily accessible using git.
+Everytime you want to get the updates from the upstream development, you can just pull the modifications by using `git pull` in the folder where you downloaded the kernel source.
 
-**Build our kernel**  
-In your kernel source folder:
+### Building the kernel 
+In your kernel source folder:  
 `make yourkernelname_defconfig CC=/path/to/toolchain/arm-eabi-4.7/bin/arm-eabi- ARCH=ARM SUBARCH=ARM`.  
-`make –j#`
-The variable CC stands for Cross Compiling, and ARCH for Architecture (ARM or x86). We just inform the `make` utility to use the tools (gcc, g++, etc.) included in our toolchain `bin` folder instead of the default ones included in `/usr/bin`, so that the build is done for the right architecture (ARM).
-**e.g:** If you want the hammerhead kernel (Nexus 5), you will use `make hammerhead_defconfig CC=/path/to/toolchain/arm-eabi-4.7/bin/arm-eabi- ARCH=ARM SUBARCH=ARM`.
+`make –j#`  
+The variable **CC** stands for Cross Compiling, and **ARCH** for Architecture (ARM or x86). Here we just inform the `make` utility to use the tools (gcc, g++, etc.) included in our toolchain's `bin` folder instead of the default ones included in `/usr/bin` or `/bin`, so that the build is done for the right architecture (ARM).
+  
+**Some examples**  
+If you want the hammerhead kernel (Nexus 5), you will use `make hammerhead_defconfig CC=/path/to/toolchain/arm-eabi-4.7/bin/arm-eabi- ARCH=ARM SUBARCH=ARM`.
 If you’re unsure about the kernel names, go check it at [https://android.googlesource.com/kernel](https://android.googlesource.com/kernel).  
 This will create a .config file specific for the hammerhead kernel. I won’t go into details about what it is doing exactly, but you can look at the .config file created and figure it out yourself.  
 
 After this, run `make –j#`, where # is the number of cores on your system (if you don't know, just run `make`, but it will take longer to compile).  
 If you set up your environment correctly, the build will work.
 
-## Make a boot image
-So we downloaded and build our kernel, we have to make a boot image from it. Currently your kernel is this poor little image called zImage-dtb located in arch/arm/boot, but we need to transform it so that our flashing utilities can manipulate it. This is done by creating a boot image, including the kernel but also djflkjdlkgjsldjgldkfjg.  
+## Make a new boot image
+So we downloaded and build our kernel, we have to make a boot image from it. Currently your kernel is this poor little image called zImage-dtb located in arch/arm/boot, but we need to transform it so that our flashing utilities can manipulate it. This is done by creating a boot image, including the kernel but also some other things.
 
 ## Get a factory Android image
 ## Merge the boot images
