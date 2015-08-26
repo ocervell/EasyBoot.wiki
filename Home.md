@@ -1,5 +1,5 @@
 # EasyBoot
-**How to download, build and boot an Android version to your smartphone.**
+**How to download, build and boot an Android version to your smartphone.**  
 **How to turn a wireless interface (WLAN) into an Access Point.**
 
 You can be here for multiple reasons:  
