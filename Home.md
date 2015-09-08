@@ -110,13 +110,13 @@ This will create a .config file specific for the hammerhead kernel. I won’t go
 After this, run `make –j#`, where # is the number of cores on your system (if you don't know, just run `make`, but it will take longer to compile).  
 If you set up your environment correctly, the build will work.
 
-## Make a new boot image
+### Make a new boot image
 So we downloaded and build our kernel, we have to make a boot image from it. Currently your kernel is this poor little image called zImage-dtb located in arch/arm/boot, but we need to transform it so that our flashing utilities can manipulate it. This is done by creating a boot image, including the kernel but also some other things.
 
-## Get a factory Android image
-## Merge the boot images
+#### Get a factory Android image
+#### Merge the boot images
 
-## Flashing the custom image
+### Flashing the custom image
 On a real device
 For a real device, there are 2 possibilities:
 **1. First flash:** If you want to upgrade to a new version of Android and maybe work later on the kernel/modules, you first need to flash the whole thing, which includes boot.img, but also radio.img, cache.img, etc. …
